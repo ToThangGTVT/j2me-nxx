@@ -37,6 +37,7 @@ typedef enum {
     S_APP_CRASHED_BEFORE,   // %s
     // Trong game
     S_EXIT_CONFIRM,
+    S_EXIT_CONFIRM_TOUCH,
     S_SCREEN_INFO_FPS,      // %d %d %d
     S_HELP_DPAD,
     S_HELP_SOFT_RIGHT,

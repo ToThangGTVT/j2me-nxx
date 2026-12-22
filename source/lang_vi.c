@@ -31,6 +31,7 @@ const char *const lang_strings_vi[S_COUNT] = {
     [S_APP_CRASHED_BEFORE] = "Lần trước app bị sập, đã ghi crash/%s",
 
     [S_EXIT_CONFIRM]   = "Nhấn - (hoặc Esc) lần nữa để thoát ứng dụng",
+    [S_EXIT_CONFIRM_TOUCH] = "Chạm × lần nữa để thoát ứng dụng",
     [S_SCREEN_INFO_FPS] = "%dx%d  -  giới hạn %d FPS",
     [S_HELP_DPAD]      = "Điều hướng",
     [S_HELP_SOFT_RIGHT] = "Phím mềm phải",

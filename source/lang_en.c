@@ -31,6 +31,7 @@ const char *const lang_strings_en[S_COUNT] = {
     [S_APP_CRASHED_BEFORE] = "The app crashed last time, saved crash/%s",
 
     [S_EXIT_CONFIRM]   = "Press - (or Esc) again to exit the app",
+    [S_EXIT_CONFIRM_TOUCH] = "Tap × again to exit the app",
     [S_SCREEN_INFO_FPS] = "%dx%d  -  %d FPS limit",
     [S_HELP_DPAD]      = "Directions",
     [S_HELP_SOFT_RIGHT] = "Right soft key",

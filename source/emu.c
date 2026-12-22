@@ -32,6 +32,11 @@ extern const size_t classlib_jar_size;
 #define REPEAT_RATE_MS   100
 #define EXIT_CONFIRM_MS  2000
 
+// Nút thoát cho màn cảm ứng, chỉ có khi không có tay cầm (không bấm được nút -)
+#define TOUCH_EXIT_SIZE  56
+#define TOUCH_EXIT_X     (SCREEN_W - TOUCH_EXIT_SIZE - 12)
+#define TOUCH_EXIT_Y     12
+
 static bool running;
 static ZipFile *syslib, *game;
 static Manifest manifest;
@@ -877,6 +882,15 @@ static void request_exit(void) {
         exit_confirm_until = now + EXIT_CONFIRM_MS;
 }
 
+static bool touch_exit(VkbPointer type, int x, int y) {
+    if (type != VKB_DOWN || input_has_controller())
+        return false;
+    if (x < TOUCH_EXIT_X || x >= TOUCH_EXIT_X + TOUCH_EXIT_SIZE || y < TOUCH_EXIT_Y || y >= TOUCH_EXIT_Y + TOUCH_EXIT_SIZE)
+        return false;
+    request_exit();
+    return true;
+}
+
 static bool to_screen(int lx, int ly, int *sx, int *sy) {
     *sx = (lx - dst.x) * scr_w / dst.w;
     *sy = (ly - dst.y) * scr_h / dst.h;
@@ -941,7 +955,8 @@ static void handle_event(const SDL_Event *e) {
         gfx_window_size(&ww, &wh);
         gfx_window_to_screen(e->tfinger.x * ww, e->tfinger.y * wh, &lx, &ly);
         VkbPointer pt = e->type == SDL_FINGERDOWN ? VKB_DOWN : e->type == SDL_FINGERUP ? VKB_UP : VKB_MOVE;
-        if (vkb_pointer(e->tfinger.fingerId, pt, lx, ly) || vpad_pointer(e->tfinger.fingerId, pt, lx, ly))
+        if (vkb_pointer(e->tfinger.fingerId, pt, lx, ly) || touch_exit(pt, lx, ly)
+            || vpad_pointer(e->tfinger.fingerId, pt, lx, ly))
             break;
         int type = e->type == SDL_FINGERDOWN ? MIDP_EV_POINTER_PRESSED
                  : e->type == SDL_FINGERUP ? MIDP_EV_POINTER_RELEASED : MIDP_EV_POINTER_DRAGGED;
@@ -955,7 +970,7 @@ static void handle_event(const SDL_Event *e) {
         VkbPointer pt = e->type == SDL_MOUSEBUTTONDOWN ? VKB_DOWN : VKB_UP;
         int mx, my;
         gfx_window_to_screen(e->button.x, e->button.y, &mx, &my);
-        if (vkb_pointer(-1, pt, mx, my) || vpad_pointer(-1, pt, mx, my))
+        if (vkb_pointer(-1, pt, mx, my) || touch_exit(pt, mx, my) || vpad_pointer(-1, pt, mx, my))
             break;
         pointer(e->type == SDL_MOUSEBUTTONDOWN ? MIDP_EV_POINTER_PRESSED : MIDP_EV_POINTER_RELEASED, mx, my);
         break;
@@ -1318,6 +1333,11 @@ static void draw_game(void) {
     if (settings()->show_help && !vpad_enabled())
         draw_help();
     vpad_draw();
+    if (!input_has_controller()) {
+        gfx_fill_rect(TOUCH_EXIT_X, TOUCH_EXIT_Y, TOUCH_EXIT_SIZE, TOUCH_EXIT_SIZE, (SDL_Color){ 0x30, 0x30, 0x30, 200 });
+        gfx_text(FONT_LARGE, TOUCH_EXIT_X + TOUCH_EXIT_SIZE / 2,
+                 TOUCH_EXIT_Y + (TOUCH_EXIT_SIZE - gfx_font_height(FONT_LARGE)) / 2, 0, ALIGN_CENTER, COL_TEXT, "×");
+    }
     vkb_draw();
     draw_stats(fb && dirty, shown);
 
@@ -1332,7 +1352,7 @@ static void draw_game(void) {
     }
 
     if (exit_confirm_until && !SDL_TICKS_PASSED(SDL_GetTicks(), exit_confirm_until)) {
-        const char *msg = tr(S_EXIT_CONFIRM);
+        const char *msg = tr(input_has_controller() ? S_EXIT_CONFIRM : S_EXIT_CONFIRM_TOUCH);
         int tw = gfx_text_width(FONT_NORMAL, msg) + 80, th = 56;
         gfx_fill_rect((SCREEN_W - tw) / 2, SCREEN_H - th - 24, tw, th, RGB(0x30, 0x30, 0x30));
         gfx_text(FONT_NORMAL, SCREEN_W / 2, SCREEN_H - th - 24 + (th - gfx_font_height(FONT_NORMAL)) / 2, 0,

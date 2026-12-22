@@ -31,6 +31,7 @@ const char *const lang_strings_ru[S_COUNT] = {
     [S_APP_CRASHED_BEFORE] = "В прошлый раз приложение аварийно завершилось, сохранено crash/%s",
 
     [S_EXIT_CONFIRM]   = "Нажмите - (или Esc) ещё раз, чтобы выйти из приложения",
+    [S_EXIT_CONFIRM_TOUCH] = "Нажмите × ещё раз, чтобы выйти из приложения",
     [S_SCREEN_INFO_FPS] = "%dx%d  -  лимит %d FPS",
     [S_HELP_DPAD]      = "Направления",
     [S_HELP_SOFT_RIGHT] = "Правая софт-клавиша",

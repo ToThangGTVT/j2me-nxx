@@ -84,6 +84,8 @@ GitHub Actions tự build mỗi lần push; push tag `v*` (vd `git tag v0.1.0 &&
 
 Màn hình cảm ứng được chuyển thành sự kiện pointer.
 
+**Không có Joy-Con**: dùng được chỉ bằng màn hình cảm ứng (bật **Phím ảo trên màn hình** để có phím điện thoại). Khi không có tay cầm nào kết nối, góc trên phải có nút **×**: chạm 2 lần để thoát ứng dụng.
+
 **Phím ảo trên màn hình**: bật **Cài đặt > Phím ảo trên màn hình** (hoặc riêng từng ứng dụng ở **Tùy chọn ứng dụng**: Mặc định / Bật / Tắt) thì khi chạy có bàn phím điện thoại kiểu Nokia trên màn hình cảm ứng: cần điều khiển bên trái (đi theo ánh xạ của stick trái, kéo chéo bấm 2 hướng), phím mềm trái / phải, Xoá (C), Fire (OK) và bàn phím số 0–9, `*`, `#` bên phải. Chạm nhiều phím cùng lúc được. Bố cục đặt theo màn hình Switch (dùng chung cho mọi ứng dụng, không đổi theo cỡ màn hình của ứng dụng), chỉnh ở **Cài đặt > Bố cục phím ảo**: kéo phím để di chuyển, kéo chấm ở góc dưới phải để đổi kích thước, chỉnh bo góc, độ rõ, ẩn / hiện từng phím; khi bật **Hít**, phím kéo tới gần phím khác hoặc mép màn hình thì tự hít sát vào. Tay cầm: **L / R** chọn phím, **D-pad** di chuyển, **X / Y** to / nhỏ, **A** ẩn / hiện. **Mặc định** (chạm 2 lần) đưa cả bố cục về ban đầu. Khi phím ảo bật thì bảng phím bên trái không hiện.
 
 **Bàn phím ảo QWERTY**: bật **Cài đặt > Bong bóng bàn phím ảo** thì khi chạy có bong bóng nhỏ ở góc phải (kéo để di chuyển). Chạm vào bong bóng để mở bàn phím nổi có hàng số, chữ cái, `* # , . `, phím cách, Shift (chạm 2 lần = khoá chữ hoa; Shift + hàng số ra `! @ # $ ...`), Del (phím xoá `-8`) và Enter (phím Fire). Chữ và ký hiệu gửi đúng mã ký tự như máy có bàn phím QWERTY. Kéo thanh trên cùng để dời bàn phím, nút **×** thu về bong bóng.
@@ -215,6 +217,8 @@ GitHub Actions builds on every push; pushing a `v*` tag (e.g. `git tag v0.1.0 &&
 This is the default mapping. Change it in **Settings > Button mapping** (all apps) or **App options > Button mapping** (that app only; buttons left on "Default" follow the global settings): pick a Switch button in the list, press **A** (or tap it) and choose the phone key. **Y** resets the selected button, **X** resets them all. The in-app key panel follows the active mapping.
 
 The touch screen is mapped to pointer events.
+
+**No Joy-Con**: the app can be used with the touch screen alone (turn on the on-screen keypad to get the phone keys). When no controller is connected, a **×** button appears in the top-right corner: tap it twice to exit the running app.
 
 **On-screen keypad**: enable **Settings > On-screen keypad** (or per app in **App options**: Default / On / Off) to get a Nokia-style phone keypad on the touch screen while running: a joystick on the left (follows the left stick mapping, diagonals press two directions), left / right soft keys, Clear (C), Fire (OK) and the 0–9, `*`, `#` keypad on the right. Multi-touch works. The layout is placed on the Switch screen (shared by all apps, independent of the app screen size); edit it in **Settings > On-screen keypad layout**: drag a key to move it, drag the dot in its bottom-right corner to resize, set rounded corners and opacity, hide / show each key; with **Snap** on, keys dragged near another key or the screen edge snap against it. Controller: **L / R** pick a key, **D-pad** move, **X / Y** bigger / smaller, **A** hide / show. **Default** (tap twice) resets the whole layout. The key help panel on the left is hidden while the keypad is on.
 

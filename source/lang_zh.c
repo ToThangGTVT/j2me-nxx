@@ -31,6 +31,7 @@ const char *const lang_strings_zh[S_COUNT] = {
     [S_APP_CRASHED_BEFORE] = "上次应用崩溃，已保存 crash/%s",
 
     [S_EXIT_CONFIRM]   = "再按一次 -（或 Esc）退出应用",
+    [S_EXIT_CONFIRM_TOUCH] = "再点一次 × 退出应用",
     [S_SCREEN_INFO_FPS] = "%dx%d  -  限制 %d FPS",
     [S_HELP_DPAD]      = "方向",
     [S_HELP_SOFT_RIGHT] = "右软键",

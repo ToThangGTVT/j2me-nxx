@@ -411,6 +411,7 @@ if(NINTENDO_SWITCH)
 
     nx_create_nro(j2me-nxx
         NACP j2me-nxx.nacp
+        ICON "${CMAKE_SOURCE_DIR}/icon.jpg"
         ROMFS "${RESOURCES_DIR}"
     )
 else()

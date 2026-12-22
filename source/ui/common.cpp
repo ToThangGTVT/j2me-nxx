@@ -80,6 +80,7 @@ void sdl_events_pump()
     // Sự kiện đi qua event_watch khi SDL đưa vào hàng đợi; hàng đợi thì bỏ đi
     SDL_PumpEvents();
     SDL_FlushEvents(SDL_FIRSTEVENT, SDL_LASTEVENT);
+    input_poll(deliver);
     touch_poll(deliver);
 #endif
 }

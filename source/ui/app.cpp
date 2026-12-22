@@ -260,7 +260,6 @@ static int run(int argc, char* argv[])
     // Chữ trong game (MIDP) vẽ bằng SDL_ttf; gfx cũng lấy số đo dòng chữ từ đây
     TTF_Init();
     gfx_init(brls::Application::getNVGContext(), setup_fonts());
-    SDL_InitSubSystem(SDL_INIT_JOYSTICK);
     input_init();
     ui::sdl_events_init();
 

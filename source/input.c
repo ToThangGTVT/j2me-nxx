@@ -1,5 +1,10 @@
 #include "input.h"
 
+#ifdef __SWITCH__
+#include <string.h>
+#include <switch.h>
+#endif
+
 #define REPEAT_DELAY_MS 300
 #define REPEAT_RATE_MS  60
 #define MAX_JOYSTICKS   8
@@ -29,7 +34,9 @@ static const int joy_map[] = {
 };
 #define JOY_MAP_LEN ((int)(sizeof(joy_map) / sizeof(joy_map[0])))
 
+#ifndef __SWITCH__
 static SDL_Joystick *joysticks[MAX_JOYSTICKS];
+#endif
 
 // Số nguồn (phím / nút joystick) đang giữ cho mỗi Button
 static int sources_down[BTN_COUNT];
@@ -57,6 +64,95 @@ static int key_to_button(SDL_Keycode key) {
     }
 }
 
+#ifdef __SWITCH__
+// Đọc tay cầm thẳng bằng libnx, không mở joystick của SDL: SDL2 bản Switch tự bật màn hình "Tay cầm" của hệ thống
+// (hidLaShowControllerSupportForSystem) mỗi khi tay cầm đổi kiểu (tháo Joy-Con, chỉ còn 1 Joy-Con...).
+// Số nút gửi đi giữ đúng như SDL (joy_map, keybind_from_joy).
+#define PAD_COUNT    9      // người chơi 1..8 + cầm tay
+#define PAD_HANDHELD 8
+#define PAD_BUTTONS  24
+
+static PadState pads[PAD_COUNT];
+static Uint32 pad_down[PAD_COUNT];      // bit i = nút i (số của SDL) đang giữ
+
+// 1 Joy-Con cầm ngang: nút của Joy-Con -> số nút SDL (cùng bảng với SDL2 bản Switch)
+typedef struct {
+    u64 mask;
+    int button;
+} PadMap;
+
+static const PadMap left_joy[] = {
+    { HidNpadButton_Down, 0 },         { HidNpadButton_Left, 1 },
+    { HidNpadButton_Right, 2 },        { HidNpadButton_Up, 3 },
+    { HidNpadButton_LeftSL, 8 },       { HidNpadButton_LeftSR, 9 },
+    { HidNpadButton_StickL, 10 },      { HidNpadButton_Minus, 11 },
+    { HidNpadButton_StickLUp, 12 },    { HidNpadButton_StickLRight, 13 },
+    { HidNpadButton_StickLDown, 14 },  { HidNpadButton_StickLLeft, 15 },
+};
+static const PadMap right_joy[] = {
+    { HidNpadButton_X, 0 },            { HidNpadButton_A, 1 },
+    { HidNpadButton_Y, 2 },            { HidNpadButton_B, 3 },
+    { HidNpadButton_RightSL, 8 },      { HidNpadButton_RightSR, 9 },
+    { HidNpadButton_StickR, 10 },      { HidNpadButton_Plus, 11 },
+    { HidNpadButton_StickRDown, 12 },  { HidNpadButton_StickRLeft, 13 },
+    { HidNpadButton_StickRUp, 14 },    { HidNpadButton_StickRRight, 15 },
+};
+
+static Uint32 pad_read(PadState *pad) {
+    padUpdate(pad);
+    u64 b = padGetButtons(pad);
+    // Đủ nút (cầm tay, 2 Joy-Con, Pro Controller): số nút SDL = bit của HidNpadButton
+    if (pad->style_set & HidNpadStyleSet_NpadFullCtrl)
+        return (Uint32)(b & ((1u << PAD_BUTTONS) - 1));
+    const PadMap *map = pad->style_set & HidNpadStyleTag_NpadJoyLeft ? left_joy : right_joy;
+    Uint32 out = 0;
+    for (int i = 0; i < (int)SDL_arraysize(left_joy); i++) {
+        if (b & map[i].mask)
+            out |= 1u << map[i].button;
+    }
+    return out;
+}
+
+void input_init(void) {
+    // borealis đã gọi padConfigureInput. Cho chế độ cầm tay chạy cả khi không gắn Joy-Con nào (chơi bằng cảm ứng)
+    hidSetNpadHandheldActivationMode(HidNpadHandheldActivationMode_None);
+    for (int i = 0; i < PAD_COUNT; i++)
+        padInitializeWithMask(&pads[i], 1ull << (i == PAD_HANDHELD ? HidNpadIdType_Handheld : HidNpadIdType_No1 + i));
+}
+
+void input_exit(void) {
+}
+
+void input_poll(void (*send)(SDL_Event *e)) {
+    for (int i = 0; i < PAD_COUNT; i++) {
+        Uint32 now = pad_read(&pads[i]), changed = now ^ pad_down[i];
+        pad_down[i] = now;
+        for (int b = 0; changed && b < PAD_BUTTONS; b++) {
+            if (!(changed & (1u << b)))
+                continue;
+            bool down = now & (1u << b);
+            SDL_Event e;
+            memset(&e, 0, sizeof(e));
+            e.type = down ? SDL_JOYBUTTONDOWN : SDL_JOYBUTTONUP;
+            e.jbutton.timestamp = SDL_GetTicks();
+            e.jbutton.which = i;
+            e.jbutton.button = (Uint8)b;
+            e.jbutton.state = down ? SDL_PRESSED : SDL_RELEASED;
+            send(&e);
+        }
+    }
+}
+
+bool input_has_controller(void) {
+    for (int i = 0; i < PAD_HANDHELD; i++) {
+        if (pads[i].active_id_mask)
+            return true;
+    }
+    // Cầm tay luôn hoạt động (ActivationMode_None): phải xem có gắn Joy-Con không
+    return pads[PAD_HANDHELD].active_handheld
+        && (pads[PAD_HANDHELD].attributes & (HidNpadAttribute_IsLeftConnected | HidNpadAttribute_IsRightConnected));
+}
+#else
 static void open_joystick(int index) {
     if (index < 0 || index >= MAX_JOYSTICKS || joysticks[index])
         return;
@@ -64,6 +160,7 @@ static void open_joystick(int index) {
 }
 
 void input_init(void) {
+    SDL_InitSubSystem(SDL_INIT_JOYSTICK);
     SDL_JoystickEventState(SDL_ENABLE);
     for (int i = 0; i < SDL_NumJoysticks(); i++)
         open_joystick(i);
@@ -76,6 +173,12 @@ void input_exit(void) {
         joysticks[i] = NULL;
     }
 }
+
+// Desktop có bàn phím. J2ME_NX_NO_PAD=1: giả lập Switch không có tay cầm
+bool input_has_controller(void) {
+    return !SDL_getenv("J2ME_NX_NO_PAD");
+}
+#endif
 
 static void source_change(int btn, bool down) {
     if (btn < 0)
@@ -99,9 +202,11 @@ void input_handle_event(const SDL_Event *e) {
         if (e->jbutton.button < JOY_MAP_LEN)
             source_change(joy_map[e->jbutton.button], e->type == SDL_JOYBUTTONDOWN);
         break;
+#ifndef __SWITCH__
     case SDL_JOYDEVICEADDED:
         open_joystick(e->jdevice.which);
         break;
+#endif
     default:
         break;
     }

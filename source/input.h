@@ -23,6 +23,13 @@ typedef enum {
 void input_init(void);
 void input_exit(void);
 
+#ifdef __SWITCH__
+// Đọc tay cầm, gửi SDL_JOYBUTTONDOWN / UP cho các nút thay đổi so với lần trước
+void input_poll(void (*send)(SDL_Event *e));
+#endif
+// Có tay cầm nào đang kết nối (không thì chỉ còn màn cảm ứng)
+bool input_has_controller(void);
+
 // Gọi cho mỗi SDL_Event trong vòng poll
 void input_handle_event(const SDL_Event *e);
 

@@ -138,6 +138,14 @@ J2ME_NX_KEYS="1500:-6,2000:-5" J2ME_NX_SHOTS="3000:/tmp/a.bmp" J2ME_NX_QUIT=4000
 
 `J2ME_NX_TAPS="1000:640:500"` chạm chuột tại (x, y) trên màn hình app 1280x720, `J2ME_NX_APPSHOT=<file.bmp>` chụp màn hình app (danh sách ứng dụng) rồi thoát, `J2ME_NX_AUDIO_DUMP=<file>` ghi luồng âm thanh (PCM 16-bit mono 48000Hz) ra file, `J2ME_NX_SCREEN=settings` / `lang` / `keybind` mở thẳng màn hình cài đặt / chọn ngôn ngữ / ánh xạ phím, `J2ME_NX_PRESS="1500:Return,2000:Down"` bấm phím bàn phím (Enter = A, Esc = B, mũi tên; S = X, A = Y, Q = L, W = R, F = ZL, Tab = −, `=` là +), `J2ME_NX_FAKE_VERSION=0.1.0` giả làm bản cũ để thử cập nhật (bản desktop chỉ tải `.nro` về thư mục dữ liệu, hoặc `J2ME_NX_UPDATE_PATH`).
 
+## Bản quyền
+
+Copyright (C) 2026 ThangTQ
+
+j2me-nxx là phần mềm tự do, phát hành theo [GNU General Public License v3.0](LICENSE). Ai phát hành lại j2me-nxx hoặc bản sửa đổi từ nó (kể cả file `.nro`) phải cung cấp mã nguồn, cũng theo GPLv3, và giữ nguyên ghi chú bản quyền. Phần mềm được cung cấp nguyên trạng, không kèm bảo hành.
+
+Các thành phần bên thứ ba (`source/third_party/`, `library/borealis`, `resources/`, font, SoundFont) giữ giấy phép riêng của chúng.
+
 ---
 
 ## English
@@ -271,3 +279,11 @@ J2ME_NX_KEYS="1500:-6,2000:-5" J2ME_NX_SHOTS="3000:/tmp/a.bmp" J2ME_NX_QUIT=4000
 ```
 
 `J2ME_NX_TAPS="1000:640:500"` clicks at (x, y) on the 1280x720 app screen, `J2ME_NX_APPSHOT=<file.bmp>` takes a screenshot of the app (app list) and exits, `J2ME_NX_AUDIO_DUMP=<file>` writes the audio stream (16-bit mono PCM, 48000 Hz) to a file, `J2ME_NX_SCREEN=settings` / `lang` / `keybind` opens the settings / language / button mapping screen directly, `J2ME_NX_PRESS="1500:Return,2000:Down"` presses keyboard keys (Enter = A, Esc = B, arrows; S = X, A = Y, Q = L, W = R, F = ZL, Tab = −, `=` is +), `J2ME_NX_FAKE_VERSION=0.1.0` pretends to be an older version to test updating (the desktop build only downloads the `.nro` into the data folder, or `J2ME_NX_UPDATE_PATH`).
+
+### License
+
+Copyright (C) 2026 ThangTQ
+
+j2me-nxx is free software, released under the [GNU General Public License v3.0](LICENSE). Anyone who redistributes j2me-nxx or a modified version of it (including the `.nro` file) must provide the source code, also under GPLv3, and keep the copyright notice. It is provided as is, without any warranty.
+
+Third-party components (`source/third_party/`, `library/borealis`, `resources/`, fonts, SoundFont) keep their own licenses.
